@@ -855,6 +855,17 @@ func TestEdgeCasesContent(t *testing.T) {
 		}
 	})
 
+	t.Run("malformed date", func(t *testing.T) {
+		p := Parse("## [1.0.0] - 2024-02-30\n\nContent")
+		entry, ok := p.Entry("1.0.0")
+		if !ok {
+			t.Fatal("1.0.0 not found")
+		}
+		if entry.Date != nil {
+			t.Errorf("expected nil date for impossible day, got %v", entry.Date)
+		}
+	})
+
 	t.Run("version with label", func(t *testing.T) {
 		p := Parse("## [1.0.0] - 2024-01-01 - Codename Phoenix\n\nContent")
 		entry, ok := p.Entry("1.0.0")
