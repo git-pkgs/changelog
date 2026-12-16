@@ -35,6 +35,11 @@ Plain text
 		{Kind: BlockText, Text: "~~~"},
 	}
 
+	assertBlocks(t, input, want)
+}
+
+func assertBlocks(t *testing.T, input string, want []Block) {
+	t.Helper()
 	scanner := NewBlockScanner(strings.NewReader(input))
 	var got []Block
 	for scanner.Scan() {
@@ -64,6 +69,18 @@ func TestBlockScannerSupportsLongLines(t *testing.T) {
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestBlockScannerHandlesCRLFBeforeUnterminatedFinalLine(t *testing.T) {
+	input := "# Changelog\r\n\r\n## v1.1.0\r\n\r\n- Fixed scanner\r\n\r\n## v1.0.0\r\nInitial release"
+	want := []Block{
+		{Kind: BlockHeading, Text: "Changelog", Level: 1},
+		{Kind: BlockHeading, Text: "v1.1.0", Level: 2},
+		{Kind: BlockListItem, Text: "Fixed scanner"},
+		{Kind: BlockHeading, Text: "v1.0.0", Level: 2},
+		{Kind: BlockText, Text: "Initial release"},
+	}
+	assertBlocks(t, input, want)
 }
 
 func TestBlockScannerKeepsUnderlineAfterPrefixedHeading(t *testing.T) {
